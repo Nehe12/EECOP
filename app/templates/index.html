@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center vh-100 bg-primary bg-gradient">
+    <div class="text-center text-white px-3" style="max-width: 600px;">
+        <h1 class="display-4 fw-bold mb-4">
+            Bienvenido a EECOP
+        </h1>
+        <p class="lead mb-5">
+            Gestión de impresiones y control de usuarios en un solo lugar
+        </p>
+        <a href="{{ url_for('auth.login') }}" 
+           class="btn btn-light btn-lg fw-bold shadow">
+            Iniciar Sesión
+        </a>
+    </div>
+</div>
+{% endblock %}

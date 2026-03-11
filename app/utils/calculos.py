@@ -1,0 +1,20 @@
+from app.models.producto  import Producto
+
+def total_precios(precios):
+    if isinstance(precios,(list,tuple)):
+        if all(isinstance(p,(int,float)) for p in precios):
+            return sum(precios)
+        else:
+            raise ValueError("Todos los valores deben ser numeros")
+    elif isinstance(precios,(int,float)):
+        return precios
+    
+def calcular_total(productos_dict):
+    ids = [int(k) for k in productos_dict.keys()]
+    productos = Producto.query.filter(Producto.id.in_(ids)).all()
+    precios = [p.precio * productos_dict[str(p.id)]["cantidad"] for p in productos]
+    print(f"Calculos {precios}")
+    precio_total = total_precios(precios)
+    return precio_total
+
+

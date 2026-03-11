@@ -1,0 +1,84 @@
+from flask import Flask,redirect, url_for,render_template, session,request,flash
+from config import Config
+from app.extensions import db, login_manager
+from flask_login import current_user,logout_user
+from werkzeug.security import generate_password_hash
+from datetime import timedelta
+from time import time
+from .errors.handlers import register_error_handlers
+
+def create_app():
+    app = Flask(__name__)
+    app.config.from_object(Config)
+
+    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(minutes=30)  # sesión expira en 30 minutos
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SECURE"] = True 
+
+    db.init_app(app)
+    login_manager.init_app(app)
+
+    from app.models.alumno import Alumno
+    from app.models.detalle_venta import DetalleVenta
+    from app.models.movimiento_dinero import MovimientoDinero
+    from app.models.padre import Padre
+    from app.models.pago import Pago
+    from app.models.producto import Producto
+    from app.models.user import User
+    from app.models.venta import Venta
+
+    with app.app_context():
+        db.create_all()
+        usuario = "Nehemias"
+        if not User.query.filter_by(username=usuario).first():
+            admin_user = User(
+                username = usuario,
+                password_hash = generate_password_hash("admin4321"),
+                role = "admin"
+            )
+            db.session.add(admin_user)
+            db.session.commit()
+            print("Usuario Creado")
+
+    from app.auth.routes import auth
+    from app.ventas.routes import ventas
+    from app.dashboard.routes import dashboard
+    from app.routes.RoutesWeb import ventas,dashboard,productos
+
+    app.register_blueprint(auth)
+    app.register_blueprint(ventas)
+    app.register_blueprint(dashboard)
+    app.register_blueprint(productos)
+
+    @app.before_request
+    def save_last_route():
+        if current_user.is_authenticated:
+            if request.endpoint not in ('static',):
+                session['last_route'] = request.path
+    def check_session_timeout():
+        if current_user.is_authenticated:
+            now = time()
+            timeout = 30 * 60
+
+            last_activity = session.get("last_activity")
+            if last_activity:
+                elapsed = now - last_activity
+                if elapsed > timeout:
+                    logout_user()  # cierra sesión
+                    session.clear()  # limpia la sesión
+                    flash("Tu sesión ha expirado por inactividad.", "warning")
+                    return redirect(url_for("auth.login"))
+
+            # actualiza último tiempo de actividad
+            session["last_activity"] = now
+
+    @app.route("/")
+    def home():
+        if current_user.is_authenticated:
+            last_route = url_for("dashboard.index")
+            return redirect(last_route)
+        return render_template("index.html")
+    
+    register_error_handlers(app)
+
+    return app
