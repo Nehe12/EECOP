@@ -1,7 +1,12 @@
 from app.extensions import db
+from sqlalchemy.inspection import inspect
 class Producto(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(100))
     precio = db.Column(db.Float)
     activo = db.Column(db.Boolean, default=True)
     # imagen = db.Column(db.String(255))
+
+    
+    def to_dict(self):
+        return {c.key: getattr(self, c.key) for c in inspect(self).mapper.column_attrs}

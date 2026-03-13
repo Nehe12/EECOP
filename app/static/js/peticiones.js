@@ -52,14 +52,25 @@ $(document).ready(function () {
             contentType: 'application/json',
             data: JSON.stringify(data),
             success: function (response) {
-                if (response.status === "success") {
-                    mostrarMensaje("success", "Venta registrada correctamente");
-                    limpiarFormulario()
+                let status = response.status;
+                switch (status) {
+                    case "success":
+                        mostrarMensaje("success", "Venta registrada correctamente");
+                        limpiarFormulario()
                     console.log(response);
-
-                } else {
-                    mostrarMensaje("error", "No se pudo registrar la venta");
+                        break;
+                    case  "danger":
+                        mostrarMensaje("danger", "Limite de credito");
+                        break;
+                    default:
+                        mostrarMensaje("error", "No se pudo registrar la venta");
+                        break;
                 }
+                // if (response.status === "success") {
+
+                // } else {
+                //     mostrarMensaje("error", "No se pudo registrar la venta");
+                // }
             },
             error: function (xhr) {
                 mostrarMensaje("error", "Error del servidor al registrar la venta")

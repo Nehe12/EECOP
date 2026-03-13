@@ -8,6 +8,23 @@ from app.models.producto import Producto
 from flask_login import current_user,login_required
 from app.extensions import db
 
+
+def insertar_venta(data):
+    try:
+        venta = Venta(
+            fecha=data["fecha"],
+            usuario_id=data["usuario_id"],
+            alumno_id=data["alumno_id"],
+            total=data["total"],
+            tipo_pago=data["tipo_pago"]
+        )
+        db.session.add(venta)
+        db.session.flush()
+        return venta
+    except Exception as e:
+        db.session.rollback()
+        raise e
+
 def get_ventas():
     ventas = (Venta.query
     .join(Alumno,Venta.alumno_id == Alumno.id)
@@ -47,26 +64,28 @@ def get_detalle_venta(venta_id):
         return e
     
 def insertar_detalle_venta(venta_id,productos_dict):
-    if not productos_dict:
-            return False
-    ids= [int(k) for k in productos_dict.keys()]
+    try:
+        if not productos_dict:
+                return False
+        ids= [int(k) for k in productos_dict.keys()]
 
-    productos = Producto.query.with_entities(Producto.id, Producto.precio)\
-    .filter(Producto.id.in_(ids)).all()
-    detalles = [
-          {
-            "venta_id": venta_id,
-            "producto_id": prod_id,
-            "cantidad": productos_dict[str(prod_id)]["cantidad"],
-            "precio_unitario": precio,
-            "subtotal": precio * productos_dict[str(prod_id)]["cantidad"]
-          }
-          for prod_id,precio  in productos
-    ]
-    db.session.bulk_insert_mappings(DetalleVenta, detalles)
-    db.session.commit()
-
-    return True
+        productos = Producto.query.with_entities(Producto.id, Producto.precio)\
+        .filter(Producto.id.in_(ids)).all()
+        detalles = [
+            {
+                "venta_id": venta_id,
+                "producto_id": prod_id,
+                "cantidad": productos_dict[str(prod_id)]["cantidad"],
+                "precio_unitario": precio,
+                "subtotal": precio * productos_dict[str(prod_id)]["cantidad"]
+            }
+            for prod_id,precio  in productos
+        ]
+        db.session.bulk_insert_mappings(DetalleVenta, detalles)
+        # db.session.commit()
+        return productos
+    except Exception as e:
+        db.session.rollback()
 
 def insert_movimiento(data):
      try:   
@@ -80,4 +99,5 @@ def insert_movimiento(data):
         )
         db.session.add(movimiento)
      except Exception as e:
+      db.session.rollback()
       return False

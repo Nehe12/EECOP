@@ -1,0 +1,2 @@
+def credito():
+    return "credito"
