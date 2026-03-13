@@ -1,0 +1,15 @@
+from flask import Blueprint,request
+from flask_login import login_required
+from app.decorators import role_required
+import app.controllers.VentasController as VS
+
+ventas_api = Blueprint("api", __name__, url_prefix="/ventas")
+
+@ventas_api.route("/api/detalle",methods=["GET"])
+@login_required
+@role_required('admin','vendedor')
+def detalle_venta():
+    venta_id = int(request.args.get('venta_id'))
+    return VS.detalle_venta(venta_id)
+    
+

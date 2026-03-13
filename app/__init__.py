@@ -41,13 +41,16 @@ def create_app():
             print("Usuario Creado")
 
     from app.auth.routes import auth
-    from app.ventas.routes import ventas
-    from app.dashboard.routes import dashboard
-    from app.routes.RoutesWeb import ventas,dashboard,productos
+    from app.routes.web.ventas_routes import ventas
+    from app.routes.api.routes_ventas_api import ventas_api
+    # from app.dashboard.routes import dashboard
+    from app.routes.RoutesWeb import dashboard,productos
 
     app.register_blueprint(auth)
+    app.register_blueprint(ventas_api)
     app.register_blueprint(ventas)
     app.register_blueprint(dashboard)
+    # app.register_blueprint(dashboard)
     app.register_blueprint(productos)
 
     @app.before_request

@@ -63,7 +63,7 @@
                     {% if current_user.role == 'vendedor' or current_user.role == 'admin' %}
                     <li class="nav-item">
                         <div class="d-flex justify-content-between align-items-center">
-                            <a class="nav-link" href="{{ url_for('ventas.get_all_products') }}">
+                            <a class="nav-link" href="{{ url_for('ventas.all_products_students') }}">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                     stroke-linejoin="round" class="feather feather-file" aria-hidden="true">
@@ -81,7 +81,7 @@
                             <ul class="nav flex-column ms-3">
 
                                 <li class="nav-item" id="list-ventas">
-                                    <a class="nav-link" href="{{ url_for('ventas.show_ventas') }}">
+                                    <a class="nav-link" href="{{ url_for('ventas.list_ventas') }}">
                                         Ver Ventas
                                     </a>
                                 </li>

@@ -33,7 +33,8 @@ $(document).ready(function () {
     $('#form_crear_venta').on('submit', function (e) {
         console.log("enviando el formulario ");
         e.preventDefault(); // Evita recargar la página
-        const url = $(this).attr('action');
+        // const url = $(this).attr('action');
+        const url = 'http://127.0.0.1:5000/ventas/crear'
         let fecha = $('#fecha').val();
         let alumno_id = $('#alumno').val();
         let tipo_pago = $('#tipo_pago').val();

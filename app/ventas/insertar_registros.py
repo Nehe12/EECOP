@@ -3,7 +3,7 @@ from collections import Counter
 from app.models.detalle_venta import DetalleVenta
 from app.models.movimiento_dinero import MovimientoDinero
 from app.extensions import db
-from pprint import pprint
+
 def insertar_detalle_venta(venta_id,productos_dict):
     if not productos_dict:
             return False
