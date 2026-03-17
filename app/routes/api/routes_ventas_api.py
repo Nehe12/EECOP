@@ -3,9 +3,9 @@ from flask_login import login_required
 from app.decorators import role_required
 import app.controllers.VentasController as VS
 
-ventas_api = Blueprint("api", __name__, url_prefix="/ventas")
+ventas_api = Blueprint("api_ventas", __name__, url_prefix="/api/ventas")
 
-@ventas_api.route("/api/detalle",methods=["GET"])
+@ventas_api.route("/detalle",methods=["GET"])
 @login_required
 @role_required('admin','vendedor')
 def detalle_venta():

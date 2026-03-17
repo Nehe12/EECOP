@@ -7,6 +7,6 @@ class Producto(db.Model):
     activo = db.Column(db.Boolean, default=True)
     # imagen = db.Column(db.String(255))
 
-    
+    #Esta funcion permite convertir obeetos a json
     def to_dict(self):
         return {c.key: getattr(self, c.key) for c in inspect(self).mapper.column_attrs}

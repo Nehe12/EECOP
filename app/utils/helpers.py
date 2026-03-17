@@ -13,6 +13,7 @@ def total_precios(precios):
 def calcular_total(productos_dict):
     ids = [int(k) for k in productos_dict.keys()]
     productos = get_producto(ids)
+    # print(f"precios {productos}")
     precios = [p.precio * productos_dict[str(p.id)]["cantidad"] for p in productos]
     print(f"Calculos {precios}")
     precio_total = total_precios(precios)

@@ -6,10 +6,12 @@ from werkzeug.security import generate_password_hash
 from datetime import timedelta
 from time import time
 from .errors.handlers import register_error_handlers
+from flask_wtf import CSRFProtect
 
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+    csrf = CSRFProtect(app)
 
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(minutes=30)  # sesión expira en 30 minutos
     app.config["SESSION_COOKIE_HTTPONLY"] = True
@@ -39,19 +41,25 @@ def create_app():
             db.session.add(admin_user)
             db.session.commit()
             print("Usuario Creado")
-
+    #Rutes web
     from app.auth.routes import auth
+    from app.routes.RoutesWeb import dashboard
     from app.routes.web.ventas_routes import ventas
+    from app.routes.web.productos_routes import productos
+    from app.routes.web.alumno_routes import alumnos
+    #Rutes api
     from app.routes.api.routes_ventas_api import ventas_api
-    # from app.dashboard.routes import dashboard
-    from app.routes.RoutesWeb import dashboard,productos
+    from app.routes.api.routes_productos_api import products_api
 
+    #Web
     app.register_blueprint(auth)
-    app.register_blueprint(ventas_api)
-    app.register_blueprint(ventas)
     app.register_blueprint(dashboard)
-    # app.register_blueprint(dashboard)
+    app.register_blueprint(ventas)
     app.register_blueprint(productos)
+    app.register_blueprint(alumnos)
+    #Api
+    app.register_blueprint(ventas_api)
+    app.register_blueprint(products_api)
 
     @app.before_request
     def save_last_route():
@@ -83,5 +91,5 @@ def create_app():
         return render_template("index.html")
     
     register_error_handlers(app)
-
+    print(app.url_map)
     return app

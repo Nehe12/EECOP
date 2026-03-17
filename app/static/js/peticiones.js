@@ -1,5 +1,6 @@
 'use strict'
 $(document).ready(function () {
+    const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     configurarFechaHoy()
     var id_producto = [];
     let carrito = {};
@@ -10,11 +11,11 @@ $(document).ready(function () {
         let id = checkbox.data("id");
         let nombre = checkbox.data("nombre");
         let precio = parseFloat(checkbox.data("precio"))
-        
+
         if (carrito[id]) {
             carrito[id].cantidad += 1;
         } else {
-            carrito[id] = { id:id,nombre: nombre, precio: precio, cantidad: 1 };
+            carrito[id] = { id: id, nombre: nombre, precio: precio, cantidad: 1 };
         }
         actualizarResumen();
     });
@@ -44,22 +45,24 @@ $(document).ready(function () {
             id_productos: carrito,
             tipo_pago: tipo_pago
         };
-
         console.log(data);
         $.ajax({
             type: 'POST',
             url: url,
             contentType: 'application/json',
+            headers:{
+                'X-CSRFToken': token
+            },
             data: JSON.stringify(data),
             success: function (response) {
                 let status = response.status;
                 switch (status) {
                     case "success":
                         mostrarMensaje("success", "Venta registrada correctamente");
-                        limpiarFormulario()
-                    console.log(response);
+                        limpiarFormulario('#form_crear_venta')
+                        console.log(response);
                         break;
-                    case  "danger":
+                    case "danger":
                         mostrarMensaje("danger", "Limite de credito");
                         break;
                     default:
@@ -77,7 +80,76 @@ $(document).ready(function () {
             }
         });
     });
+    $('.show-producto').on('click', function () {
+        let id = $(this).data("id")
+        const url = `http://127.0.0.1:5000/api/productos/${id}`
+        $.ajax({
+            type: 'GET',
+            url: url,
+            contentType: 'application/json',
+            success: function (response) {
+                if (response.status === "success") {
+                    let producto = response.producto[0]
+                    $('#id_product').val(producto.id)
+                    $('#nombre_producto').val(producto.nombre)
+                    $('#precio_producto').val(producto.precio)
+                    if (producto.activo == true) {
+                        $('#desactivar_producto').prop("checked", true)
+                    } else {
+                        $('#desactivar_producto').prop("checked", false)
+                    }
+                    console.log(producto);
 
+
+                } else {
+                    mostrarMensaje("error", "No se pudo registrar la venta");
+                }
+            },
+            error: function (xhr) {
+                console.log(xhr);
+
+                mostrarMensaje("error", "Error del servidor al registrar la venta")
+            }
+        });
+    });
+
+    $('.update-product').on('click',function () {
+        console.log("update");
+        let id_producto = $('#id_product').val()
+        let nombre = $('#nombre_producto').val()
+        let precio = $('#precio_producto').val()
+        let activo = $('#desactivar_producto').prop('checked') ? 1:0;
+        let data_p = {
+            id: id_producto,
+            nombre: nombre,
+            precio: precio,
+            activo: activo
+        }
+        console.log(data_p);
+        
+        $.ajax({
+            type: 'UPDATE',
+            url: `http://127.0.0.1:5000/api/productos/update`,
+            contentType: 'application/json',
+            data: JSON.stringify(data_p),
+            success: function (response) {
+                let status = response.status;
+                console.log(status);
+                
+                switch (status) {
+                    case "success":
+                        mostrarMensaje("success", "Producto actualizado correctamente");
+                        limpiarFormulario('#updateProducto')
+                        $('#editarProducto').modal('hide');
+                        console.log(response);
+                        break;
+                    default:
+                        mostrarMensaje("error", "No se pudo registrar la venta");
+                        break;
+                }
+            }
+        })
+    })
     //funciones
     //Actualizar los precios al seleccionar productos
     function actualizarResumen() {
@@ -95,8 +167,8 @@ $(document).ready(function () {
             let nombre = $(this).data("nombre");
             // id_producto.push(id);
             // console.log('Id producto ${}', id_producto);
-            console.log("Carrito" , carrito);
-            
+            console.log("Carrito", carrito);
+
 
             // total += precio;
 
@@ -111,8 +183,8 @@ $(document).ready(function () {
             `);
             // });
         }
-        console.log("total",total);
-        
+        console.log("total", total);
+
         $("#total").val(total.toFixed(2));
     }
     function configurarFechaHoy() {
@@ -122,9 +194,11 @@ $(document).ready(function () {
         $("#fecha").attr("max", hoy);
     }
 
-    function limpiarFormulario() {
+    function limpiarFormulario(id_form) {
         carrito = {};
-        $("#form_crear_venta")[0].reset();
+        console.log(id_form);
+
+        $(id_form)[0].reset();
         $(".producto-checkbox").prop("checked", false);
         $("#resumen-productos").empty();
         $("#total").val("0.00");
@@ -155,4 +229,6 @@ $(document).ready(function () {
             $(".alert").alert('close');
         }, 2000);
     }
+
+
 });

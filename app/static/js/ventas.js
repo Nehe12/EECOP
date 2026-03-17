@@ -6,7 +6,7 @@ $(document).ready(function(){
         console.log(venta_id);
         $.ajax({
             type:'GET',
-            url:'http://127.0.0.1:5000/ventas/api/detalle',
+            url:'http://127.0.0.1:5000/api/ventas/detalle',
             contentType: 'application/json',
             data:{venta_id:venta_id},
             success: function(response){
