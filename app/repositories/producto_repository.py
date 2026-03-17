@@ -3,7 +3,8 @@ from app.extensions import db
 from sqlalchemy import update
 def get_products():
     try:
-        productos = Producto.query.filter_by(activo=True).order_by(Producto.id).all() 
+        # productos = Producto.query.filter_by(activo=True).order_by(Producto.id).all() 
+        productos = Producto.query.order_by(Producto.id).all() 
         return productos
     except Exception as e:
         raise e

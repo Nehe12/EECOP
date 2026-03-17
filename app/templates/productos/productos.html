@@ -7,18 +7,20 @@
 <table class="table table-striped">
     <thead>
         <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Precio</th>
+            <th >ID</th>
+            <th >Nombre</th>
+            <th >Precio</th>
+            <th>Activo</th>
             <th>Acciones</th>
         </tr>
     </thead>
     <tbody>
         {%for producto in productos%}
-        <tr>
-            <td>{{producto.id}}</td>
-            <td>{{producto.nombre}}</td>
-            <td>{{producto.precio}}</td>
+        <tr id="producto-{{ producto.id }}">
+            <td >{{producto.id}}</td>
+            <td class="nombre_p">{{producto.nombre}}</td>
+            <td class="precio_p">{{producto.precio}}</td>
+            <td class="activo">{% if producto.activo %}Sí{% else %}No{% endif %}</td>
             <td>
                 <!-- {{ producto.id }} -->
 

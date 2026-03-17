@@ -113,7 +113,8 @@ $(document).ready(function () {
         });
     });
 
-    $('.update-product').on('click',function () {
+    $('.update-product').on('click',function (e) {
+        e.preventDefault()
         console.log("update");
         let id_producto = $('#id_product').val()
         let nombre = $('#nombre_producto').val()
@@ -138,10 +139,18 @@ $(document).ready(function () {
                 
                 switch (status) {
                     case "success":
+                        let p = response.producto;
+                        console.log(p);
+                        
+                        let row = $(`#producto-${p.id}`);
+                        console.log("row",row);
+                        
+                        row.find('.nombre_p').text(p.nombre);
+                        row.find('.precio_p').text(p.precio);
+                        row.find('.activo').text(p.activo ? 'Sí' : 'No');
                         mostrarMensaje("success", "Producto actualizado correctamente");
                         limpiarFormulario('#updateProducto')
                         $('#editarProducto').modal('hide');
-                        console.log(response);
                         break;
                     default:
                         mostrarMensaje("error", "No se pudo registrar la venta");
