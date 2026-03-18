@@ -46,8 +46,11 @@ def registros_venta(fecha,alumno_id,total,tipo_pago,productos_dict):
         
 
 def get_ventas():
-    ventas = VRepository.get_ventas()
-    return ventas
+    try:
+        ventas = VRepository.get_ventas()
+        return ventas
+    except Exception as e:
+        return e
 
 @login_required
 def get_detalle_venta(venta_id):

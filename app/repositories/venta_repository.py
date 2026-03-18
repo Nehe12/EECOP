@@ -26,22 +26,27 @@ def insertar_venta(data):
         raise e
 
 def get_ventas():
-    ventas = (Venta.query
-    .join(Alumno,Venta.alumno_id == Alumno.id)
-    .join(User,User.id == Venta.usuario_id)
-    .with_entities(
-        User.username,
-        Alumno.nombre,
-        Venta.tipo_pago,
-        Venta.total,
-        Venta.fecha,
-        Venta.id
-    )
-    .order_by(Venta.id.desc())
-    .where(Venta.usuario_id == current_user.id)
-    .all()
-    )
-    return ventas
+    try:
+        query = (Venta.query
+        .join(Alumno,Venta.alumno_id == Alumno.id)
+        .join(User,User.id == Venta.usuario_id)
+        .with_entities(
+            User.username,
+            Alumno.nombre,
+            Venta.tipo_pago,
+            Venta.total,
+            Venta.fecha,
+            Venta.id
+        )
+        .order_by(Venta.id.desc())
+        )
+        if current_user.role != "admin":
+            query = query.filter(Venta.usuario_id == current_user.id)
+        ventas = query.all()
+        print(f"Ventas {ventas}")
+        return ventas
+    except Exception as e:
+        raise e
 def get_detalle_venta(venta_id):
     try:
         detalle_venta = (Venta.query

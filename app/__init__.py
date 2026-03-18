@@ -1,12 +1,13 @@
-from flask import Flask,redirect, url_for,render_template, session,request,flash
+from flask import Flask,redirect, url_for,render_template, session,request,flash,send_from_directory
 from config import Config
 from app.extensions import db, login_manager
-from flask_login import current_user,logout_user
+from flask_login import current_user,logout_user,login_required
 from werkzeug.security import generate_password_hash
 from datetime import timedelta
 from time import time
 from .errors.handlers import register_error_handlers
 from flask_wtf import CSRFProtect
+import os
 
 def create_app():
     app = Flask(__name__)
@@ -31,7 +32,7 @@ def create_app():
 
     with app.app_context():
         db.create_all()
-        usuario = "Nehemias"
+        usuario = "admin"
         if not User.query.filter_by(username=usuario).first():
             admin_user = User(
                 username = usuario,
@@ -82,6 +83,12 @@ def create_app():
 
             # actualiza último tiempo de actividad
             session["last_activity"] = now
+
+    @app.route("/protected_file/<path:filename>")
+    @login_required
+    def protected_file(filename):
+        base_dir = os.path.join(app.root_path,"protected_file")
+        return send_from_directory(base_dir,filename)
 
     @app.route("/")
     def home():

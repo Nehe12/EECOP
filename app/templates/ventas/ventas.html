@@ -30,6 +30,7 @@
             <h5>Productos disponibles</h5>
             <div class="row" id="productos-lista">
                 {% for producto in productos %}
+                {%if producto.activo%}
                 <div class="col-6 col-sm-4 col-md-3 mb-3"> <!-- columnas más pequeñas -->
                     <div class="card h-100 text-center producto-card" style="font-size: 0.85rem;">
                         <!-- Imagen pequeña -->
@@ -53,6 +54,7 @@
                         </div>
                     </div>
                 </div>
+                {%endif%}
                 {% endfor %}
             </div>
         </div>

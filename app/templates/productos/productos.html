@@ -7,20 +7,23 @@
 <table class="table table-striped">
     <thead>
         <tr>
-            <th >ID</th>
-            <th >Nombre</th>
-            <th >Precio</th>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Precio</th>
             <th>Activo</th>
+            {%if current_user.role == "admin"%}
             <th>Acciones</th>
+            {%endif%}
         </tr>
     </thead>
     <tbody>
         {%for producto in productos%}
         <tr id="producto-{{ producto.id }}">
-            <td >{{producto.id}}</td>
+            <td>{{producto.id}}</td>
             <td class="nombre_p">{{producto.nombre}}</td>
             <td class="precio_p">{{producto.precio}}</td>
             <td class="activo">{% if producto.activo %}Sí{% else %}No{% endif %}</td>
+            {%if current_user.role == "admin"%}
             <td>
                 <!-- {{ producto.id }} -->
 
@@ -37,6 +40,7 @@
                     Eliminar
                 </a>
             </td>
+            {%endif%}
         </tr>
         {%endfor%}
     </tbody>
@@ -88,7 +92,7 @@
                     </div>
                     <div class="mb-3">
                         <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="desactivar_producto" >
+                            <input class="form-check-input" type="checkbox" id="desactivar_producto">
                             <label class="form-check-label" for="disabledFieldsetCheck">
                                 Desactivar
                             </label>

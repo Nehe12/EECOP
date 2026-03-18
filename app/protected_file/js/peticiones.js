@@ -102,7 +102,7 @@ $(document).ready(function () {
 
 
                 } else {
-                    mostrarMensaje("error", "No se pudo registrar la venta");
+                    mostrarMensaje("error", "No puedes ver el producto");
                 }
             },
             error: function (xhr) {

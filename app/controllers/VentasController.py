@@ -3,7 +3,7 @@ from flask_login import login_required,current_user
 from app.decorators import role_required
 from datetime import datetime
 import app.services.ventasService as VService
-import app.services.productoService as ProductS
+from app.services.productoService import ProductoService as ProductS
 import app.services.alumnoService as AlumnoS
 from app.utils.helpers import calcular_total
 
@@ -59,7 +59,7 @@ def list_ventas():
         ventas = VService.get_ventas()
         return render_template("ventas/list_ventas.html",ventas = ventas)
     except Exception as e:
-        return False
+        return f"error: {str(e)}", 500 
     
 def detalle_venta(venta_id):
     try:

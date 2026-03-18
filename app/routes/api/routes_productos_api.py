@@ -1,13 +1,13 @@
 from flask import Blueprint,request,jsonify
 from flask_login import login_required
 from app.decorators import role_required
-import app.controllers.ProductoController as PC
+from app.controllers.ProductoController import ProductoController as PC
 
 products_api = Blueprint("api_products", __name__, url_prefix="/api/productos")
 
 @products_api.route("/<int:id>",methods=["GET"])
 @login_required
-@role_required("admin","vendedor")
+@role_required("admin")
 def show_producto(id):
     try:
         return PC.get_product(id)
@@ -16,7 +16,7 @@ def show_producto(id):
 
 @products_api.route("/update",methods=["UPDATE"])
 @login_required
-@role_required("admin","vendedor")
+@role_required("admin")
 def update_producto():
         return PC.update_producto()
     # try:

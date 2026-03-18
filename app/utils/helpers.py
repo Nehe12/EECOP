@@ -1,5 +1,5 @@
 from app.models.producto  import Producto
-from app.services.productoService import get_producto
+from app.services.productoService import ProductoService as PService
 
 def total_precios(precios):
     if isinstance(precios,(list,tuple)):
@@ -12,7 +12,7 @@ def total_precios(precios):
     
 def calcular_total(productos_dict):
     ids = [int(k) for k in productos_dict.keys()]
-    productos = get_producto(ids)
+    productos = PService.get_producto(ids)
     # print(f"precios {productos}")
     precios = [p.precio * productos_dict[str(p.id)]["cantidad"] for p in productos]
     print(f"Calculos {precios}")

@@ -12,7 +12,9 @@
       <th>Tipo de Pago</th>
       <th>Fecha</th>
       <th>Total</th>
+      {%if current_user.role == "admin"%}
       <th>Acciones</th>
+      {%endif%}
     </tr>
   </thead>
   <tbody>
@@ -23,6 +25,7 @@
       <td>{{venta.tipo_pago}}</td>
       <td>{{venta.fecha}}</td>
       <td>{{venta.total}}</td>
+      {%if current_user.role == "admin"%}
       <td>
         <!-- {{ venta.id }} -->
 
@@ -39,13 +42,14 @@
           Eliminar
         </a>
       </td>
+      {%endif%}
     </tr>
     {%endfor%}
   </tbody>
 </table>
 <div>
- 
- 
+
+
 </div>
 {% else %}
 <table class="table table-striped">
