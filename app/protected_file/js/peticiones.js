@@ -95,8 +95,10 @@ $(document).ready(function () {
                     $('#precio_producto').val(producto.precio)
                     if (producto.activo == true) {
                         $('#desactivar_producto').prop("checked", true)
+                        $('#desac_producto').text('Desactivar')
                     } else {
                         $('#desactivar_producto').prop("checked", false)
+                        $('#desac_producto').text('Activar')
                     }
                     console.log(producto);
 

@@ -3,21 +3,23 @@
 {% block content %}
 
 <!-- Navbar fijo -->
-<!-- <nav class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
-    <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3"
-        href="https://getbootstrap.com/docs/5.0/examples/dashboard/#">Company name</a>
+{% if current_user.is_authenticated %}
+<nav class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
+    <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3" href="{{ url_for('dashboard.index') }}">EECOP</a>
     <button class="navbar-toggler position-absolute d-md-none collapsed" type="button" data-bs-toggle="collapse"
         data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
     </button>
-    <input class="form-control form-control-dark w-100" type="text" placeholder="Search" aria-label="Search">
+    <!-- <div class="form-control form-control-dark w-100"></div> -->
+    <input class="form-control  w-100" type="text" aria-label="Search" disabled value="{{ current_user.username }}">
     <div class="navbar-nav">
         <div class="nav-item text-nowrap">
-            <a class="nav-link px-3" href="https://getbootstrap.com/docs/5.0/examples/dashboard/#">Sign out</a>
+            <a class="btn nav-link-login  px-3 btn-secondary" href="{{ url_for('auth.logout') }}">Cerrar Sesión</a>
         </div>
     </div>
-</nav> -->
-<nav class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-2 shadow">
+</nav>
+{% endif %}
+<!-- <nav class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-2 shadow">
     <div class="container-fluid">
         <span class="navbar-brand fw-bold">EECOP</span>
 
@@ -36,7 +38,7 @@
             {% endif %}
         </div>
     </div>
-</nav>
+</nav> -->
 
 
 <!-- Contenedor principal -->
@@ -49,7 +51,8 @@
                 <ul class="nav flex-column">
                     {% if current_user.role == 'admin' %}
                     <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="{{ url_for('dashboard.index') }}">
+                        <a class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}"
+                            aria-current="page" href="{{ url_for('dashboard.index') }}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" class="feather feather-home" aria-hidden="true">
@@ -61,27 +64,30 @@
                     </li>
                     {%endif%}
                     {% if current_user.role == 'vendedor' or current_user.role == 'admin' %}
-                    <li class="nav-item">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <a class="nav-link" href="{{ url_for('ventas.all_products_students') }}">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round" class="feather feather-file" aria-hidden="true">
-                                    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
-                                    <polyline points="13 2 13 9 20 9"></polyline>
-                                </svg>
-                                Ventas
-                            </a>
+                    <li class="nav-item listar-ventas">
+                        <div class="nav-link {% if 'ventas.' in request.endpoint %}active{% endif %} venta-link">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a class="nav-link" href="{{ url_for('ventas.all_products_students') }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="feather feather-file" aria-hidden="true">
+                                        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                                        <polyline points="13 2 13 9 20 9"></polyline>
+                                    </svg>
+                                    Ventas
+                                </a>
 
-                            <button class="btn btn-sm" data-bs-toggle="collapse" data-bs-target="#menuOrdenes">
-                                ▼
-                            </button>
+                                <button class="btn btn-sm" data-bs-toggle="collapse" data-bs-target="#menuOrdenes">
+                                    ▼
+                                </button>
+                            </div>
                         </div>
-                        <div class="collapse" id="menuOrdenes">
+                        <div class="collapse {% if 'ventas.' in request.endpoint %}show{% endif %} " id="menuOrdenes">
                             <ul class="nav flex-column ms-3">
 
                                 <li class="nav-item" id="list-ventas">
-                                    <a class="nav-link" href="{{ url_for('ventas.list_ventas') }}">
+                                    <a class="nav-link {% if request.endpoint == 'ventas.view_list_ventas_paginate' %}active{% endif %}"
+                                        href="{{ url_for('ventas.view_list_ventas_paginate') }}">
                                         Ver Ventas
                                     </a>
                                 </li>
@@ -92,7 +98,8 @@
                     {%endif%}
                     {% if current_user.role == 'admin' %}
                     <li class="nav-item">
-                        <a class="nav-link" href="{{url_for('productos.all_productos')}}">
+                        <a class="nav-link {% if request.endpoint == 'productos.all_productos' %}active{% endif %}"
+                            href="{{url_for('productos.all_productos')}}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" class="feather feather-shopping-cart" aria-hidden="true">
@@ -106,7 +113,7 @@
                     {%endif%}
                     {% if current_user.role == 'admin' %}
                     <li class="nav-item">
-                        <a class="nav-link" href="https://getbootstrap.com/docs/5.0/examples/dashboard/#">
+                        <a class="nav-link" href="#">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" class="feather feather-users" aria-hidden="true">
@@ -121,7 +128,7 @@
                     {%endif%}
                     {% if current_user.role == 'admin' %}
                     <li class="nav-item">
-                        <a class="nav-link" href="https://getbootstrap.com/docs/5.0/examples/dashboard/#">
+                        <a class="nav-link" href="#">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" class="feather feather-bar-chart-2" aria-hidden="true">
@@ -134,7 +141,7 @@
                     </li>
                     {% endif %}
                     <li class="nav-item">
-                        <a class="nav-link" href="https://getbootstrap.com/docs/5.0/examples/dashboard/#">
+                        <a class="nav-link" href="#">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" class="feather feather-layers" aria-hidden="true">
@@ -149,8 +156,7 @@
                 {% if current_user.role == 'admin' %}
                 <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
                     <span>Saved reports</span>
-                    <a class="link-secondary" href="https://getbootstrap.com/docs/5.0/examples/dashboard/#"
-                        aria-label="Add a new report">
+                    <a class="link-secondary" href="#" aria-label="Add a new report">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                             class="feather feather-plus-circle" aria-hidden="true">
@@ -162,7 +168,7 @@
                 </h6>
                 <ul class="nav flex-column mb-2">
                     <li class="nav-item">
-                        <a class="nav-link" href="https://getbootstrap.com/docs/5.0/examples/dashboard/#">
+                        <a class="nav-link" href="#">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" class="feather feather-file-text" aria-hidden="true">
@@ -176,7 +182,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="https://getbootstrap.com/docs/5.0/examples/dashboard/#">
+                        <a class="nav-link" href="#">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" class="feather feather-file-text" aria-hidden="true">
@@ -190,7 +196,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="https://getbootstrap.com/docs/5.0/examples/dashboard/#">
+                        <a class="nav-link" href="#">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" class="feather feather-file-text" aria-hidden="true">
@@ -204,7 +210,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="https://getbootstrap.com/docs/5.0/examples/dashboard/#">
+                        <a class="nav-link" href="#">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" class="feather feather-file-text" aria-hidden="true">
@@ -221,10 +227,48 @@
                 {% endif %}
             </div>
         </nav>
+        <!-- <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            <div class="position-sticky pt-3">
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item"> <a href="#" class="nav-link" aria-current="page"> <svg class="bi pe-none me-2"
+                                width="16" height="16" aria-hidden="true">
+                                <use ></use>
+                            </svg>
+                            Home
+                        </a> </li>
+                    <li> <a href="#" class="nav-link link-body-emphasis"> <svg class="bi pe-none me-2" width="16"
+                                height="16" aria-hidden="true">
+                                <use xlink:href="#speedometer2"></use>
+                            </svg>
+                            Dashboard
+                        </a> </li>
+                    <li> <a href="#" class="nav-link link-body-emphasis"> <svg class="bi pe-none me-2" width="16"
+                                height="16" aria-hidden="true">
+                                <use xlink:href="#table"></use>
+                            </svg>
+                            Orders
+                        </a> </li>
+                    <li> <a href="#" class="nav-link link-body-emphasis"> <svg class="bi pe-none me-2" width="16"
+                                height="16" aria-hidden="true">
+                                <use xlink:href="#grid"></use>
+                            </svg>
+                            Products
+                        </a> </li>
+                    <li> <a href="#" class="nav-link link-body-emphasis"> <svg class="bi pe-none me-2" width="16"
+                                height="16" aria-hidden="true">
+                                <use xlink:href="#people-circle"></use>
+                            </svg>
+                            Customers
+                        </a> </li>
+                </ul>
+              
+            </div>
+        </nav> -->
 
         <!-- Contenido principal -->
         <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-            <div id="mensaje-venta"></div>  
+            <div id="mensaje-venta"></div>
+            
             {% block dashboard_content %}
             <div class="chartjs-size-monitor">
                 <div class="chartjs-size-monitor-expand">
@@ -237,9 +281,6 @@
             <div
                 class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
                 <h1 class="h2">Dashboard</h1>
-                <!-- <h1 class="h3 fw-bold mb-4">
-                    Bienvenido, {{ current_user.username }}
-                </h1> -->
                 <div class="btn-toolbar mb-2 mb-md-0">
                     <div class="btn-group me-2">
                         <button type="button" class="btn btn-sm btn-outline-secondary">Share</button>

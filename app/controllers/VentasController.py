@@ -54,13 +54,58 @@ def crear_venta():
             "message": str(e)
         }), 500
     
+def view_list_ventas():
+        return render_template("ventas/list_ventas.html")
+    
+    
 def list_ventas():
     try:
-        ventas = VService.get_ventas()
-        return render_template("ventas/list_ventas.html",ventas = ventas)
+        ventas_raw = VService.get_ventas()
+        print(f"Raw{ventas_raw}")
+        ventas = []
+        for v in ventas_raw:
+            ventas.append({
+                "username": v[0],
+                "nombre": v[1].strip(),
+                "tipo_pago": v[2],
+                "total": v[3],
+                "fecha": v[4].strftime("%Y-%m-%d"),
+                "id": v[5]
+            })
+        print(f"Raw{ventas}")
+        return jsonify({
+                "status":"success",
+                "ventas" : ventas
+            }),200
     except Exception as e:
         return f"error: {str(e)}", 500 
+
+def list_ventas_paginate():
+    try:
+        ventas_raw = VService.get_ventas()
+        print(f"Raw{ventas_raw}")
+        ventas = []
+        for v in ventas_raw:
+            ventas.append({
+                "username": v[0],
+                "nombre": v[1].strip(),
+                "tipo_pago": v[2],
+                "total": v[3],
+                "fecha": v[4].strftime("%Y-%m-%d"),
+                "id": v[5]
+            })
+        print(f"Raw{ventas}")
+        return jsonify({
+                "status":"success",
+                "ventas" : ventas
+            }),200
+    except Exception as e:
+        return f"error: {str(e)}", 500   
     
+def view_list_ventas_paginate():
+        return render_template("ventas/list_ventas_paginate.html")
+
+ 
 def detalle_venta(venta_id):
     try:
         detalle_venta = VService.get_detalle_venta(venta_id)

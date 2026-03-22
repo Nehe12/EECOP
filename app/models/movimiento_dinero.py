@@ -1,6 +1,7 @@
 from app.extensions import db
 from datetime import datetime
-class MovimientoDinero(db.Model):
+from .ModelBase import BaseModel
+class MovimientoDinero(BaseModel):
     id = db.Column(db.Integer, primary_key=True)
     alumno_id = db.Column(db.Integer, db.ForeignKey('alumno.id'), nullable=True)  # Puede ser NULL si es pago general
     venta_id = db.Column(db.Integer, db.ForeignKey('venta.id'), nullable=True)     # Referencia a la venta

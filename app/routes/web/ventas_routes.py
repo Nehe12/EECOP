@@ -17,8 +17,14 @@ def all_products_students():
 def crear_venta():
     return VController.crear_venta()
 
-@ventas.route("/listar",methods=["GET"])
+@ventas.route("/view",methods=["GET"])
 @login_required
 @role_required("admin","vendedor","contador")
-def list_ventas():
-    return VController.list_ventas()
+def view_list_ventas():
+    return VController.view_list_ventas()
+
+@ventas.route("/view_paginate",methods=["GET"])
+@login_required
+@role_required("admin","vendedor","contador")
+def view_list_ventas_paginate():
+    return VController.view_list_ventas_paginate()

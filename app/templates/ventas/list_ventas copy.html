@@ -1,0 +1,128 @@
+{% extends "/dashboard/dashboard.html" %}
+{% block dashboard_content %}
+{% if ventas is defined %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <h1 class="h2">Ventas</h1>
+  <div class="btn-toolbar mb-2 mb-md-0">
+    <div class="btn-group me-2">
+    <h2>Bienvenido {{ current_user.username }}</h2>
+      <!-- <div class="input-group date" >
+        <label for="inicio">inicio</label>
+        <input type="date" class="form-control" id="inicio">
+      </div>
+      <div class="input-group date">
+        <label for="fin">Fin</label>
+        <input type="date" class="form-control" id="fin">
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="filtrar">Filtrar</button> -->
+
+    </div>
+
+  </div>
+</div>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Vendedor</th>
+      <th>Alumno</th>
+      <th>Tipo de Pago</th>
+      <th>Fecha</th>
+      <th>Total</th>
+      {%if current_user.role == "admin"%}
+      <th>Acciones</th>
+      {%endif%}
+    </tr>
+  </thead>
+  <tbody>
+    {%for venta in ventas%}
+    <tr>
+      <td>{{venta.username}}</td>
+      <td>{{venta.nombre}}</td>
+      <td>{{venta.tipo_pago}}</td>
+      <td>{{venta.fecha}}</td>
+      <td>{{venta.total}}</td>
+      {%if current_user.role == "admin"%}
+      <td>
+        <!-- {{ venta.id }} -->
+
+        <a href="#" class="show-venta btn btn-info btn-sm" data-id="{{venta.id}}" data-bs-toggle="modal"
+          data-bs-target="#verModal">
+          Ver
+        </a>
+
+        <!-- <a href="#" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editarModal">
+          Editar
+        </a> -->
+
+        <a href="#" class="btn btn-danger btn-sm">
+          Eliminar
+        </a>
+      </td>
+      {%endif%}
+    </tr>
+    {%endfor%}
+  </tbody>
+</table>
+<div>
+
+
+</div>
+{% else %}
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Vendedor</th>
+      <th>Alumno</th>
+      <th>Tipo de Pago</th>
+      <th>Total</th>
+      <th>Fecha</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+  </tbody>
+</table>
+{% endif %}
+<!-- Modal -->
+<div class="modal fade" id="verModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Detalle de la Venta</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table" id="tablaDetalle">
+          <thead>
+            <tr>
+              <th>Cantidad</th>
+              <th>Producto</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tfoot>
+            <tr>
+              <th colspan="2" style="text-align:right">Total:</th>
+              <th id="totalVenta">0.00</th>
+            </tr>
+          </tfoot>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary">Save changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

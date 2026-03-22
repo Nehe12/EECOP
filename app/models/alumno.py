@@ -1,5 +1,6 @@
 from app.extensions import db
-class Alumno(db.Model):
+from .ModelBase import BaseModel
+class Alumno(BaseModel):
     id = db.Column(db.Integer, primary_key=True)
     padre_id = db.Column(db.Integer, db.ForeignKey('padre.id'), nullable=True)
     nombre = db.Column(db.String(100))

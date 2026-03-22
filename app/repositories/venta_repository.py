@@ -1,4 +1,4 @@
-
+from app.decorators import role_required
 from app.models.venta import Venta
 from app.models.alumno import Alumno
 from app.models.user import User
@@ -7,6 +7,7 @@ from app.models.movimiento_dinero import MovimientoDinero
 from app.models.producto import Producto
 from flask_login import current_user,login_required
 from app.extensions import db
+from datetime import datetime,timedelta
 
 
 def insertar_venta(data):
@@ -67,7 +68,41 @@ def get_detalle_venta(venta_id):
         return detalle
     except Exception as e:
         return e
-    
+@role_required("admin")
+def filter_ventas(day=None, month=None, year=None):
+    try:
+        query = (Venta.query
+        .join(Alumno,Venta.alumno_id == Alumno.id)
+        .join(User,User.id == Venta.usuario_id)
+        .with_entities(
+            User.username,
+            Alumno.nombre,
+            Venta.tipo_pago,
+            Venta.total,
+            Venta.fecha,
+            Venta.id
+        )
+        .order_by(Venta.id.desc())
+        )
+        # Filtro por mes 
+        if month and year:
+            start = datetime(year,month,1)
+            if month == 12:
+                end = datetime(year+1,month,1)
+            else:
+                end =datetime(year,month+1,1)
+            query = query.filter(Venta.fecha >= start,Venta.fecha < end)
+        # Filtro por dia
+        if day and month and year:
+            start = datetime(year,month,day)
+            end = start + timedelta(days=1)
+            query = query.filter(Venta.fecha >= start,Venta.fecha < end)
+            
+        ventas = query.all()
+        return ventas
+    except Exception as e:
+        raise e
+
 def insertar_detalle_venta(venta_id,productos_dict):
     try:
         if not productos_dict:
