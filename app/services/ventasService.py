@@ -52,6 +52,28 @@ def get_ventas():
     except Exception as e:
         return e
 
+def get_ventas_paginate(page,per_page):
+    try:
+        ventas_pagination = VRepository.get_ventas_paginate(page,per_page)
+        return {
+            "ventas": [serialize_venta(v) for v in ventas_pagination.items],
+            "total": ventas_pagination.total,
+            "pages": ventas_pagination.pages,
+            "current_page": ventas_pagination.page
+                }
+    except Exception as e:
+        return e
+    
+def serialize_venta(v):
+    return {
+        "username": v.username,
+        "nombre": v.nombre,
+        "tipo_pago": v.tipo_pago,
+        "total": v.total,
+        "fecha": v.fecha.strftime("%Y-%m-%d"),
+        "id": v.id
+    }
+    
 @login_required
 def get_detalle_venta(venta_id):
     return VRepository.get_detalle_venta(venta_id)

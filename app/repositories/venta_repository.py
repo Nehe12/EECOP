@@ -48,6 +48,30 @@ def get_ventas():
         return ventas
     except Exception as e:
         raise e
+    
+def get_ventas_paginate(page,per_page):
+    try:
+        query = (Venta.query
+        .join(Alumno,Venta.alumno_id == Alumno.id)
+        .join(User,User.id == Venta.usuario_id)
+        .with_entities(
+            User.username,
+            Alumno.nombre,
+            Venta.tipo_pago,
+            Venta.total,
+            Venta.fecha,
+            Venta.id
+        )
+        .order_by(Venta.id.desc())
+        )
+        if current_user.role != "admin":
+            query = query.filter(Venta.usuario_id == current_user.id)
+        ventas = query.paginate(page=page,per_page = per_page, error_out = False)
+        print(f"Ventas {ventas}")
+        return ventas
+    except Exception as e:
+        raise e
+      
 def get_detalle_venta(venta_id):
     try:
         detalle_venta = (Venta.query

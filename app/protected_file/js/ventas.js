@@ -6,16 +6,7 @@ $(document).ready(function () {
     })
     if ($("#ventas_table").length) {
         console.log("El elemento existe, la vista ya cargó");
-        $.ajax({
-            type: 'GET',
-            url: 'http://127.0.0.1:5000/api/ventas/listar',
-            contentType: 'application/json',
-            success: function (response) {
-                if (response.status = 'success') {
-                    llenar_tabla(response)
-                }
-            }
-        })
+        cargar_ventas(1)
     }
 
     $(".show-venta").on('click', function () {
@@ -58,10 +49,10 @@ $(document).ready(function () {
 
     })
 
-    function llenar_tabla(response) {
+    function llenar_tabla(data) {
         const $tbody = $("#ventas-table-body");
         $tbody.empty();
-        $.each(response.ventas, function (index, venta) {
+        $.each(data.ventas, function (index, venta) {
             let $tr = $("<tr>");
 
             $tr.append($("<td>").text(venta.username)); // Vendedor
@@ -72,7 +63,7 @@ $(document).ready(function () {
 
 
             if ($('#role').val() === "admin") {
-            const $acciones = $(`
+                const $acciones = $(`
                 <td>
                     <a href="#" class="show-venta btn btn-info btn-sm" data-id="${venta.id}" data-bs-toggle="modal" data-bs-target="#verModal">
                         Ver
@@ -82,11 +73,49 @@ $(document).ready(function () {
                     </a>
                 </td>
             `);
-            $tr.append($acciones);
+                $tr.append($acciones);
             }
 
             $tbody.append($tr);
         });
+
+    }
+    function cargar_ventas(page = 1) {
+        $.ajax({
+            type: 'GET',
+            url: `http://127.0.0.1:5000/api/ventas/paginate?page=${page}&per_page=11`,
+            contentType: 'application/json',
+            success: function (response) {
+                if (response.status === 'success') {
+                    llenar_tabla(response.data);
+                    render_pagination(response.data); // 👈 nuevo
+                }
+            }
+        });
+    }
+    function render_pagination(pagination) {
+        const container_pagination = $('#pagination');
+        container_pagination.empty();
+        console.log("pagina");
+        if (pagination.current_page > 1) {
+            let previus = $(`<button class="btn btn-sm btn-secondary me-1">Anterior</button>`);
+            previus.click(() => cargar_ventas(pagination.current_page - 1))
+            container_pagination.append(previus);
+        }
+
+        for (let i = 1; i <= pagination.pages; i++) {
+            let btn = $(`<button class="btn btn-sm ${i === pagination.current_page ? 'btn-primary' : 'btn-secondary'} me-1">${i}</button>`);
+            btn.click(() => cargar_ventas(i));
+            container_pagination.append(btn)
+
+        }
+        if (pagination.current_page < pagination.pages) {
+            let next = $(`<button class="btn btn-sm btn-secondary">Siguiente</button>`);
+            next.click(() => cargar_ventas(pagination.current_page + 1));
+            container_pagination.append(next);
+        }
+
+
 
     }
 })
