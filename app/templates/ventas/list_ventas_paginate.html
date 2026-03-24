@@ -3,9 +3,10 @@
 
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
   <h1 class="h2">Ventas</h1>
+  <input id="buscador-ventas-list" class="form-control mb-2" type="text" placeholder="Buscar...">
   <div class="btn-toolbar mb-2 mb-md-0">
     <div class="btn-group me-2">
-      <h2>Bienvenido {{ current_user.username }}</h2>
+      <!-- <h2>Bienvenido {{ current_user.username }}</h2> -->
       <input type="hidden" name="" id="role" value="{{ current_user.role }}">
       <!-- <div class="input-group date" >
         <label for="inicio">inicio</label>
@@ -30,6 +31,7 @@
       <th>Fecha</th>
       <th>Total</th>
       {%if current_user.role == "admin"%}
+      <th>Estado</th>
       <th>Acciones</th>
       {%endif%}
     </tr>
@@ -65,11 +67,7 @@
 </table>
 <nav aria-label="Page navigation example">
   <ul class="pagination" id="pagination">
-    <li class="page-item"><a class="page-link" href="#">Previous</a></li>
-    <li class="page-item"><a class="page-link" href="#">1</a></li>
-    <li class="page-item"><a class="page-link" href="#">2</a></li>
-    <li class="page-item"><a class="page-link" href="#">3</a></li>
-    <li class="page-item"><a class="page-link" href="#">Next</a></li>
+
   </ul>
 </nav>
 <div>
@@ -106,7 +104,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary">Save changes</button>
+        <!-- <button type="button" class="btn btn-primary">Save changes</button> -->
       </div>
     </div>
   </div>

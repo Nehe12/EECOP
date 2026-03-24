@@ -22,3 +22,20 @@ def update_producto():
     # try:
     # except Exception as e:
     #     return f"error: {str(e)}", 500 
+@products_api.route("/crear",methods=["POST"])
+@login_required
+@role_required("admin")
+def crear_producto():
+    return PC.crear_producto()
+
+@products_api.route("/",methods=["GET"])
+@login_required
+@role_required("admin")
+def get_productos():
+        return PC.get_all_productos_api()
+
+@products_api.route("/delete/<int:id_venta>",methods=["DELETE"])
+@login_required
+@role_required("admin")
+def delete_venta(id_venta):
+    return PC.delete_producto(id_venta)

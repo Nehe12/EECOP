@@ -1,23 +1,73 @@
 'use strict'
 $(document).ready(function () {
-    $(".show-venta").on('click', function () {
-        console.log("debug");
+    let current_page_table = 1
+    const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
+    $('#ventas-table-body').on('click', '.delete-venta', function () {
+        let venta_id = $(this).data('id')
+        Swal.fire({
+            title: "Cambiar estado de la venta",
+            text: "Ingresa el motivo de la cancelacion",
+            icon: "warning",
+            input: 'text',
+            inputPlaceholder: 'Escribe aquí...',
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Si, hazlo!",
+            inputValidator: (value) => {
+                if (!value) {
+                    return '¡Pon una descripcion!'
+                }
+            }
+        }).then((result) => {
+            let descripcion = result.value;
+            if (result.isConfirmed)
+                $.ajax({
+                    url: `http://127.0.0.1:5000/api/ventas/delete/${venta_id}`,
+                    type: 'DELETE',
+                    contentType: 'application/json',
+                    headers: {
+                        'X-CSRFToken': token
+                    },
+                    data: JSON.stringify(descripcion),
+                    success: function (response) {
+                        if (response.status === "success") {
+                            Swal.fire({
+                                title: "Borrado!",
+                                text: "La venta ha sido borrada.",
+                                icon: "success"
+                            });
+
+                            get_ventas(current_page_table)
+                        } else {
+                            console.log("no se pudo eliminar la venta");
+
+                        }
+                    },
+                    error: function (xhr) {
+                        console.log(xhr);
+
+                    }
+                })
+        });
     })
     if ($("#ventas_table").length) {
         console.log("El elemento existe, la vista ya cargó");
-        cargar_ventas(1)
+        get_ventas(1)
     }
 
-    $(".show-venta").on('click', function () {
+    $('#ventas-table-body').on('click', '.show-venta', function () {
         console.log("List");
         let venta_id = $(this).data('id')
         console.log(venta_id);
         $.ajax({
             type: 'GET',
-            url: `http://127.0.0.1:5000/api/ventas/detalle/`,
+            url: `http://127.0.0.1:5000/api/ventas/detalle/${venta_id}`,
             contentType: 'application/json',
-            data: { venta_id: venta_id },
+            headers: {
+                'X-CSRFToken': token
+            },
             success: function (response) {
                 if (response.status === "successful") {
                     console.log(" venta id ", response.detalle_venta);
@@ -49,7 +99,22 @@ $(document).ready(function () {
 
     })
 
-    function llenar_tabla(data) {
+
+    function get_ventas(page = 1) {
+        current_page_table = page
+        $.ajax({
+            type: 'GET',
+            url: `http://127.0.0.1:5000/api/ventas/paginate?page=${page}&per_page=25`,
+            contentType: 'application/json',
+            success: function (response) {
+                if (response.status === 'success') {
+                    llenar_tabla_ventas(response.data);
+                    render_pagination(response.data); // 👈 nuevo
+                }
+            }
+        });
+    }
+    function llenar_tabla_ventas(data) {
         const $tbody = $("#ventas-table-body");
         $tbody.empty();
         $.each(data.ventas, function (index, venta) {
@@ -63,16 +128,17 @@ $(document).ready(function () {
 
 
             if ($('#role').val() === "admin") {
+                $tr.append($("<td>").text(venta.estado));    // Total
                 const $acciones = $(`
-                <td>
-                    <a href="#" class="show-venta btn btn-info btn-sm" data-id="${venta.id}" data-bs-toggle="modal" data-bs-target="#verModal">
-                        Ver
-                    </a>
-                    <a href="#" class="btn btn-danger btn-sm" data-id="${venta.id}">
-                        Eliminar
-                    </a>
-                </td>
-            `);
+                    <td>
+                        <a href="#" class="show-venta btn btn-info btn-sm" data-id="${venta.id}" data-bs-toggle="modal" data-bs-target="#verModal">
+                            Ver
+                        </a>
+                        <button class="delete-venta btn btn-danger btn-sm" data-id="${venta.id}" ${venta.estado !== "activa" ? "disabled" : ""}>
+                            Eliminar
+                        </button >
+                    </td>
+                `);
                 $tr.append($acciones);
             }
 
@@ -80,42 +146,47 @@ $(document).ready(function () {
         });
 
     }
-    function cargar_ventas(page = 1) {
-        $.ajax({
-            type: 'GET',
-            url: `http://127.0.0.1:5000/api/ventas/paginate?page=${page}&per_page=11`,
-            contentType: 'application/json',
-            success: function (response) {
-                if (response.status === 'success') {
-                    llenar_tabla(response.data);
-                    render_pagination(response.data); // 👈 nuevo
-                }
-            }
-        });
-    }
     function render_pagination(pagination) {
         const container_pagination = $('#pagination');
         container_pagination.empty();
         console.log("pagina");
         if (pagination.current_page > 1) {
             let previus = $(`<button class="btn btn-sm btn-secondary me-1">Anterior</button>`);
-            previus.click(() => cargar_ventas(pagination.current_page - 1))
+            previus.click(() => get_ventas(pagination.current_page - 1))
             container_pagination.append(previus);
         }
 
         for (let i = 1; i <= pagination.pages; i++) {
             let btn = $(`<button class="btn btn-sm ${i === pagination.current_page ? 'btn-primary' : 'btn-secondary'} me-1">${i}</button>`);
-            btn.click(() => cargar_ventas(i));
+            btn.click(() => get_ventas(i));
             container_pagination.append(btn)
 
         }
         if (pagination.current_page < pagination.pages) {
             let next = $(`<button class="btn btn-sm btn-secondary">Siguiente</button>`);
-            next.click(() => cargar_ventas(pagination.current_page + 1));
+            next.click(() => get_ventas(pagination.current_page + 1));
             container_pagination.append(next);
         }
+        let total = $(`<button class="btn btn-sm btn-secondary">${pagination.total}</button>`);
+        container_pagination.append(total)
 
 
 
     }
+
+    // Buscador en la vista para crear ventas 
+    $("#buscador-productos-lista").on("keyup", function () {
+        var value = $(this).val().toLowerCase();
+        $("#productos-lista .card-productos").filter(function () {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+        });
+    });
+
+    $("#buscador-ventas-list").on("keyup", function () {
+        var value = $(this).val().toLowerCase();
+        $("#ventas-table-body tr").filter(function () {
+            let producto = $(this).find(".card-title").text().toLowerCase();
+            $(this).toggle(producto.indexOf(value) > -1)
+        });
+    });
 })

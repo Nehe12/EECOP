@@ -27,6 +27,7 @@ def crear_venta():
         productos_dict =  data.get("id_productos", [])
         total = calcular_total(productos_dict)
         tipo_pago = data.get("tipo_pago").lower()
+        # print(f"tipopago {tipo_pago}")
         if tipo_pago == "credito":
             if total > alumno.limite_credito:
                 return jsonify({
@@ -88,17 +89,7 @@ def list_ventas_paginate():
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 10, type=int)
         ventas = VService.get_ventas_paginate(page,per_page)
-        print(f"Raw{ventas}")
-        # ventas = [VService.serialize_venta(v) for v in ventas_raw.items]
-        # for v in ventas_raw:
-        #     ventas.append({
-        #         "username": v[0],
-        #         "nombre": v[1].strip(),
-        #         "tipo_pago": v[2],
-        #         "total": v[3],
-        #         "fecha": v[4].strftime("%Y-%m-%d"),
-        #         "id": v[5]
-        #     })
+        print(f"Ventas {ventas}")
         return jsonify({
                 "status":"success",
                 "data" : ventas
@@ -114,11 +105,19 @@ def detalle_venta(venta_id):
         return jsonify({
             "status":"successful",
             "detalle_venta":detalle_venta
-        })
+        }),200
     except Exception as e:
         return jsonify({
             "status":"No se puede obtener los datos"
         })
+
+def delete_venta(id):
+    try:
+        motivo_cancelacion = request.get_json()
+        print(motivo_cancelacion)
+        return VService.delete_venta(id,motivo_cancelacion)
+    except Exception as e:
+        return f"error: {str(e)}",500   
 # def get_ventas():
 #     try:
 #         ventas = VService.get_ventas()

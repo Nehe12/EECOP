@@ -98,8 +98,8 @@
                     {%endif%}
                     {% if current_user.role == 'admin' %}
                     <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'productos.all_productos' %}active{% endif %}"
-                            href="{{url_for('productos.all_productos')}}">
+                        <a class="nav-link {% if request.endpoint == 'productos.view_productos' %}active{% endif %}"
+                            href="{{url_for('productos.view_productos')}}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" class="feather feather-shopping-cart" aria-hidden="true">
@@ -126,7 +126,7 @@
                         </a>
                     </li>
                     {%endif%}
-                    {% if current_user.role == 'admin' %}
+                    {% if current_user.role == 'admin' or current_user.role == 'contador'%}
                     <li class="nav-item">
                         <a class="nav-link" href="#">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"

@@ -71,7 +71,8 @@ def serialize_venta(v):
         "tipo_pago": v.tipo_pago,
         "total": v.total,
         "fecha": v.fecha.strftime("%Y-%m-%d"),
-        "id": v.id
+        "id": v.id,
+        "estado":v.estado
     }
     
 @login_required
@@ -85,4 +86,14 @@ def insertar_detalle_venta(venta_id,productos_dict):
 @login_required
 def insert_movimiento(data):
       return VRepository.insert_movimiento(data)
-      
+  
+def delete_venta(id,motivo_cancelacion):
+    venta_row = VRepository.delete_venta(id,motivo_cancelacion)
+    venta = venta_row.id
+    print(f"Debugger{venta}")
+    
+    db.session.commit()
+    return jsonify({
+        "status":"success",
+        "venta":venta
+    })

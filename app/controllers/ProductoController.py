@@ -5,10 +5,19 @@ import app.services.alumnoService as AlumnoS
 from app.services.productoService import ProductoService as ProductS
 
 class ProductoController:
-    def get_all_productos():
+    def view_productos():
         try:
-            productos = ProductS.get_productos()
-            return render_template("productos/productos.html",productos=productos)
+            # productos = ProductS.get_productos()
+            return render_template("productos/productos.html")
+        except Exception as e:
+             return f"error: {str(e)}", 500 
+         
+    def get_all_productos_api():
+        try:
+            page = request.args.get('page', 1, type=int)
+            per_page = request.args.get('per_page', 10, type=int)
+            productos = ProductS.get_productos_paginate(page,per_page)
+            return productos
         except Exception as e:
              return f"error: {str(e)}", 500 
 
@@ -32,10 +41,10 @@ class ProductoController:
                 activo = data.get("activo")
                 # fecha_str = data.get("fecha")
                 producto = ProductS.update_producto(id,nombre,precio,activo)
-                print(f"Debug h {producto}")
+                # print(f"Debug h {producto}")
                 return jsonify({
                     'status':'success',
-                    'producto':producto.to_dict()
+                    'producto':producto
                 }),200
             except Exception as e:
                 return jsonify({
@@ -57,3 +66,17 @@ class ProductoController:
             return productos_row,alumno_row
         except Exception as e:
             return e
+        
+    def crear_producto():
+        data = request.get_json()
+        producto = data.get('producto')
+        precio = data.get('precio')
+        return ProductS.guardar_producto(producto,precio)
+    
+    def delete_producto(id):
+        try:
+            return ProductS.delete_producto(id)
+        except Exception as e:
+            return f"error: {str(e)}",500   
+        
+        

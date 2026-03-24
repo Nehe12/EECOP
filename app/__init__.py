@@ -8,6 +8,7 @@ from time import time
 from .errors.handlers import register_error_handlers
 from flask_wtf import CSRFProtect
 import os
+from .decorators import role_required
 
 def create_app():
     app = Flask(__name__)
@@ -32,12 +33,12 @@ def create_app():
 
     with app.app_context():
         db.create_all()
-        usuario = "admin"
+        usuario = "Vendedor2"
         if not User.query.filter_by(username=usuario).first():
             admin_user = User(
                 username = usuario,
-                password_hash = generate_password_hash("admin4321"),
-                role = "admin"
+                password_hash = generate_password_hash("vendedor2"),
+                role = "vendedor"
             )
             db.session.add(admin_user)
             db.session.commit()
@@ -48,6 +49,7 @@ def create_app():
     from app.routes.web.ventas_routes import ventas
     from app.routes.web.productos_routes import productos
     from app.routes.web.alumno_routes import alumnos
+    from app.routes.web.reportes_routes import reportes
     #Rutes api
     from app.routes.api.routes_ventas_api import ventas_api
     from app.routes.api.routes_productos_api import products_api
@@ -58,6 +60,7 @@ def create_app():
     app.register_blueprint(ventas)
     app.register_blueprint(productos)
     app.register_blueprint(alumnos)
+    app.register_blueprint(reportes)
     #Api
     app.register_blueprint(ventas_api)
     app.register_blueprint(products_api)

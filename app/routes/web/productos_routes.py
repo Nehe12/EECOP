@@ -9,8 +9,8 @@ productos = Blueprint("productos",__name__,url_prefix="/productos")
 @productos.route("/",methods=["GET"])
 @login_required
 @role_required("admin")
-def all_productos():
-        return PController.get_all_productos()
+def view_productos():
+        return PController.view_productos()
     
 @productos.route("/<int:id>",methods=["GET"])
 @login_required
@@ -21,3 +21,9 @@ def show_producto(id):
         return PController.get_product(id)
     except Exception as e:
         raise e
+    
+# @productos.route("/crear",methods=["POST"])
+# @login_required
+# @role_required("admin")
+# def crear_producto():
+#     return PController.crear_producto()

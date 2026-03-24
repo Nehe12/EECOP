@@ -60,7 +60,7 @@ $(document).ready(function () {
                     case "success":
                         mostrarMensaje("success", "Venta registrada correctamente");
                         limpiarFormulario('#form_crear_venta')
-                        console.log(response);
+                        // console.log(response);
                         break;
                     case "danger":
                         mostrarMensaje("danger", "Limite de credito");
@@ -80,87 +80,7 @@ $(document).ready(function () {
             }
         });
     });
-    $('.show-producto').on('click', function () {
-        let id = $(this).data("id")
-        const url = `http://127.0.0.1:5000/api/productos/${id}`
-        $.ajax({
-            type: 'GET',
-            url: url,
-            contentType: 'application/json',
-            success: function (response) {
-                if (response.status === "success") {
-                    let producto = response.producto[0]
-                    $('#id_product').val(producto.id)
-                    $('#nombre_producto').val(producto.nombre)
-                    $('#precio_producto').val(producto.precio)
-                    if (producto.activo == true) {
-                        $('#desactivar_producto').prop("checked", true)
-                        $('#desac_producto').text('Desactivar')
-                    } else {
-                        $('#desactivar_producto').prop("checked", false)
-                        $('#desac_producto').text('Activar')
-                    }
-                    console.log(producto);
-
-
-                } else {
-                    mostrarMensaje("error", "No puedes ver el producto");
-                }
-            },
-            error: function (xhr) {
-                console.log(xhr);
-
-                mostrarMensaje("error", "Error del servidor al registrar la venta")
-            }
-        });
-    });
-
-    $('.update-product').on('click',function (e) {
-        e.preventDefault()
-        console.log("update");
-        let id_producto = $('#id_product').val()
-        let nombre = $('#nombre_producto').val()
-        let precio = $('#precio_producto').val()
-        let activo = $('#desactivar_producto').prop('checked') ? 1:0;
-        let data_p = {
-            id: id_producto,
-            nombre: nombre,
-            precio: precio,
-            activo: activo
-        }
-        console.log(data_p);
-        
-        $.ajax({
-            type: 'UPDATE',
-            url: `http://127.0.0.1:5000/api/productos/update`,
-            contentType: 'application/json',
-            data: JSON.stringify(data_p),
-            success: function (response) {
-                let status = response.status;
-                console.log(status);
-                
-                switch (status) {
-                    case "success":
-                        let p = response.producto;
-                        console.log(p);
-                        
-                        let row = $(`#producto-${p.id}`);
-                        console.log("row",row);
-                        
-                        row.find('.nombre_p').text(p.nombre);
-                        row.find('.precio_p').text(p.precio);
-                        row.find('.activo').text(p.activo ? 'Sí' : 'No');
-                        mostrarMensaje("success", "Producto actualizado correctamente");
-                        limpiarFormulario('#updateProducto')
-                        $('#editarProducto').modal('hide');
-                        break;
-                    default:
-                        mostrarMensaje("error", "No se pudo registrar la venta");
-                        break;
-                }
-            }
-        })
-    })
+    
     //funciones
     //Actualizar los precios al seleccionar productos
     function actualizarResumen() {

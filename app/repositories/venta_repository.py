@@ -60,14 +60,15 @@ def get_ventas_paginate(page,per_page):
             Venta.tipo_pago,
             Venta.total,
             Venta.fecha,
-            Venta.id
+            Venta.id,
+            Venta.estado
         )
         .order_by(Venta.id.desc())
         )
         if current_user.role != "admin":
-            query = query.filter(Venta.usuario_id == current_user.id)
+            query = query.filter(Venta.usuario_id == current_user.id, Venta.estado == "activa")
         ventas = query.paginate(page=page,per_page = per_page, error_out = False)
-        print(f"Ventas {ventas}")
+        # print(f"Ventas {ventas}")
         return ventas
     except Exception as e:
         raise e
@@ -150,6 +151,19 @@ def insertar_detalle_venta(venta_id,productos_dict):
         return productos
     except Exception as e:
         db.session.rollback()
+
+def delete_venta(id,motivo_cancelacion):
+    try:
+        venta = Venta.query.get(id)
+        if not venta:
+            return None
+        venta.estado = "inactiva"
+        venta.fecha_cancelacion = datetime.now()
+        venta.motivo_cancelacion = motivo_cancelacion
+        venta.usuario_cancelacion_id = current_user.id
+        return venta
+    except Exception as e:
+        raise e
 
 def insert_movimiento(data):
      try:   

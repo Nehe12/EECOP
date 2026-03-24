@@ -1,4 +1,5 @@
-const ctx = document.getElementById('myChart');
+$(document).ready(function () {
+    const ctx = document.getElementById('myChart');
     new Chart(ctx, {
         type: 'line',
         data: {
@@ -10,3 +11,4 @@ const ctx = document.getElementById('myChart');
             }]
         }
     });
+})

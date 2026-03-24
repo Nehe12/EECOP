@@ -1,10 +1,19 @@
 {% extends "/dashboard/dashboard.html" %}
 {% block dashboard_content %}
-{% if productos is defined %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="h4 fw-bold mb-0">Lista productos</h2>
+    <input id="buscador-producto" class="form-control mb-2" type="text" placeholder="Buscar...">
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <!-- <h2 class="h4 fw-bold mb-0">Bienvenido {{ current_user.username }}</h2> -->
+        <div class="btn-group mr-10">
+            <button class="btn btn btn-primary" id="crear_producto" data-bs-toggle="modal"
+                data-bs-target="#nuevoProducto"> Nuevo Producto</button>
+            <!-- <h2>Bienvenido {{ current_user.role }}</h2> -->
+        </div>
+
+    </div>
 </div>
-<table class="table table-striped">
+<table class="table table-striped" id="productos-table">
     <thead>
         <tr>
             <th>ID</th>
@@ -16,19 +25,19 @@
             {%endif%}
         </tr>
     </thead>
-    <tbody>
-        {%for producto in productos%}
-        <tr id="producto-{{ producto.id }}">
-            <td>{{producto.id}}</td>
-            <td class="nombre_p">{{producto.nombre}}</td>
-            <td class="precio_p">{{producto.precio}}</td>
-            <td class="activo">{% if producto.activo %}Sí{% else %}No{% endif %}</td>
+    <tbody id="contenido-productos-tbody">
+
+        <tr id="">
+            <td></td>
+            <td class="nombre_p"></td>
+            <td class="precio_p"></td>
+            <td class="activo"></td>
             {%if current_user.role == "admin"%}
             <td>
-                <!-- {{ producto.id }} -->
 
-                <a href="#" class="show-producto btn btn-warning btn-sm" data-id="{{producto.id}}"
-                    data-bs-toggle="modal" data-bs-target="#editarProducto">
+
+                <a href="#" class="show-producto btn btn-warning btn-sm" data-id="" data-bs-toggle="modal"
+                    data-bs-target="#editarProducto">
                     Ver
                 </a>
 
@@ -42,39 +51,24 @@
             </td>
             {%endif%}
         </tr>
-        
-        {%endfor%}
+
     </tbody>
 </table>
+<nav aria-label="Page navigation example">
+    <ul class="pagination" id="pagination_p">
+
+    </ul>
+</nav>
 <div>
 
 
 </div>
-{% else %}
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Precio</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>...</td>
-            <td>...</td>
-            <td>...</td>
-            <td>...</td>
-        </tr>
-    </tbody>
-</table>
-{% endif %}
-<div class="modal fade" id="editarProducto" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+
+<div class="modal fade" id="editarProducto" tabindex="-1" aria-labelledby="editarProductoModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h1 class="modal-title fs-5" id="exampleModalLabel">Editar Producto</h1>
+                <h1 class="modal-title fs-5" id="editarProductoModalLabel">Editar Producto</h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -88,14 +82,13 @@
                     </div>
                     <div class="mb-3">
                         <label for="disabledTextInput" class="form-label">Precio</label>
-                        <input type="number" id="precio_producto" name="precio_producto" class="form-control"
-                            placeholder="Disabled input">
+                        <input type="number" id="precio_producto" name="precio_producto" class="form-control">
                     </div>
                     <div class="mb-3">
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" id="desactivar_producto">
                             <label class="form-check-label" for="disabledFieldsetCheck" id="desac_producto">
-                                Desactivar
+                                Activo default
                             </label>
                         </div>
                     </div>
@@ -103,8 +96,46 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary update-product">Save changes</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary update-product">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="nuevoProducto" tabindex="-1" aria-labelledby="nuevoProductoModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="nuevoProductoModalLabel">Nuevo Producto</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="updateProducto" action="">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="disabledTextInput" class="form-label">Nombre</label>
+                        <input type="text" id="producto" name="nombre_producto" class="form-control"
+                            placeholder="Producto">
+                    </div>
+                    <div class="mb-3">
+                        <label for="disabledTextInput" class="form-label">Precio</label>
+                        <input type="number" id="precio" name="precio_producto" class="form-control"
+                            placeholder="Precio">
+                    </div>
+                    <!-- <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="desactivar_producto">
+                            <label class="form-check-label" for="disabledFieldsetCheck" id="desac_producto">
+                                Activo default
+                            </label>
+                        </div>
+                    </div> -->
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary " id="guardar-producto">Guardar</button>
             </div>
         </div>
     </div>
