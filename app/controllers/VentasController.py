@@ -5,7 +5,7 @@ from datetime import datetime
 import app.services.ventasService as VService
 from app.services.productoService import ProductoService as ProductS
 import app.services.alumnoService as AlumnoS
-from app.utils.helpers import calcular_total
+from app.utils.helpers import calcular_total,calcular_saldo_alumno
 
 # se renderiza la vista en donde se realizara la venta
 def view_ventas():
@@ -29,7 +29,9 @@ def crear_venta():
         tipo_pago = data.get("tipo_pago").lower()
         # print(f"tipopago {tipo_pago}")
         if tipo_pago == "credito":
-            if total > alumno.limite_credito:
+            credito_disponible = calcular_saldo_alumno(alumno_id)
+            print(credito_disponible)
+            if total > credito_disponible:
                 return jsonify({
                     "status": "danger",
                     "message": f"No se puede registrar la venta. Limite de credito exedido."

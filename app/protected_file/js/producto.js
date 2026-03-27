@@ -26,7 +26,7 @@ $(document).ready(function () {
             success: function (response) {
                 const new_producto = response.producto
                 get_productos(current_page_product)
-
+                $('#saveProducto')[0].reset();
                 $('#nuevoProducto').modal('hide');
 
             }

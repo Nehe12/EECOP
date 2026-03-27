@@ -10,6 +10,7 @@ class Venta(BaseModel):
     total = db.Column(db.Float)
     tipo_pago = db.Column(db.String(20))  # efectivo / credito
     estado = db.Column(db.String(20), default="activa")
+    saldo_pendiente = db.Column(db.Float)
     motivo_cancelacion = db.Column(db.String(255))
     fecha_cancelacion = db.Column(db.DateTime)
-    usuario_cancelacion_id = db.Column(db.Integer)
+    usuario_cancelacion_id = db.Column(db.Integer, db.ForeignKey("user.id"))

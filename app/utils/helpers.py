@@ -1,5 +1,6 @@
 from app.models.producto  import Producto
 from app.services.productoService import ProductoService as PService
+from app.repositories.historial_credito_repository import calcular_saldo
 
 def total_precios(precios):
     if isinstance(precios,(list,tuple)):
@@ -19,4 +20,9 @@ def calcular_total(productos_dict):
     precio_total = total_precios(precios)
     return precio_total
 
+def calcular_saldo_alumno(alumno_id):
+    try:
+        return calcular_saldo(alumno_id)
+    except Exception as e:
+        raise e
 

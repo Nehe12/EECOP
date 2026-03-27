@@ -2,12 +2,14 @@ from app.decorators import role_required
 from app.models.venta import Venta
 from app.models.alumno import Alumno
 from app.models.user import User
+from app.models.pago import Pago
 from app.models.detalle_venta import DetalleVenta
 from app.models.movimiento_dinero import MovimientoDinero
 from app.models.producto import Producto
 from flask_login import current_user,login_required
 from app.extensions import db
 from datetime import datetime,timedelta
+from sqlalchemy import func
 
 
 def insertar_venta(data):
@@ -17,7 +19,8 @@ def insertar_venta(data):
             usuario_id=data["usuario_id"],
             alumno_id=data["alumno_id"],
             total=data["total"],
-            tipo_pago=data["tipo_pago"]
+            tipo_pago=data["tipo_pago"],
+            saldo_pendiente = data["saldo_pendiente"]
         )
         db.session.add(venta)
         db.session.flush()
@@ -51,9 +54,19 @@ def get_ventas():
     
 def get_ventas_paginate(page,per_page):
     try:
+        pagos_subquery = (
+            Pago.query
+            .with_entities(
+                Pago.venta_id,
+                func.coalesce(func.sum(Pago.monto), 0).label("pagado")
+            )
+            .group_by(Pago.venta_id)
+        ).subquery()
+        
         query = (Venta.query
         .join(Alumno,Venta.alumno_id == Alumno.id)
         .join(User,User.id == Venta.usuario_id)
+        .outerjoin(pagos_subquery,Venta.id == pagos_subquery.c.venta_id)
         .with_entities(
             User.username,
             Alumno.nombre,
@@ -61,7 +74,10 @@ def get_ventas_paginate(page,per_page):
             Venta.total,
             Venta.fecha,
             Venta.id,
-            Venta.estado
+            Venta.estado,
+            Venta.saldo_pendiente,
+            func.coalesce(pagos_subquery.c.pagado,0).label("pagado"),
+            (Venta.total - func.coalesce(pagos_subquery.c.pagado,0)).label("saldo")
         )
         .order_by(Venta.id.desc())
         )
@@ -165,17 +181,39 @@ def delete_venta(id,motivo_cancelacion):
     except Exception as e:
         raise e
 
-def insert_movimiento(data):
-     try:   
-        movimiento = MovimientoDinero(
-            alumno_id=data["alumno_id"],
-            venta_id=data["venta_id"],
-            fecha=data["fecha"],
-            tipo_movimiento=data["tipo_mov"],
-            total=data["total"],
-            descripcion=data["descripcion"]
-        )
-        db.session.add(movimiento)
-     except Exception as e:
-      db.session.rollback()
-      return False
+
+def get_venta_id(ventas_id,alumno_id = 0):
+    try:
+        if not isinstance(ventas_id,list):
+                ventas_id = [ventas_id]
+        ventas = Venta.query.filter(Venta.alumno_id == alumno_id,Venta.id.in_(ventas_id)).all()
+        return ventas
+    except Exception as e:
+        raise e
+    
+def validar_ventas(venta_ids, alumno_id=0):
+    try:
+        ventas = get_ventas(venta_ids,alumno_id)
+        if len(ventas.id) != len (venta_ids):
+            ids = [v.id for v in ventas]
+            missing = set(venta_ids) - set(ids)
+            return missing
+        ventas_map = {v.id: v for v in ventas}
+        return ventas_map
+    except Exception as e:
+        raise e
+            
+# def insert_movimiento(data):
+#      try:   
+#         movimiento = MovimientoDinero(
+#             alumno_id=data["alumno_id"],
+#             venta_id=data["venta_id"],
+#             fecha=data["fecha"],
+#             tipo_movimiento=data["tipo_mov"],
+#             total=data["total"],
+#             descripcion=data["descripcion"]
+#         )
+#         db.session.add(movimiento)
+#      except Exception as e:
+#       db.session.rollback()
+#       return False

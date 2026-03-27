@@ -128,11 +128,36 @@ $(document).ready(function () {
 
 
             if ($('#role').val() === "admin") {
-                $tr.append($("<td>").text(venta.estado));    // Total
+                // $tr.append($("<td>").text(venta.estado));
+                if (venta.tipo_pago == "credito") {
+                    const b_pago = `<td>
+                                        <button class=" btn  btn-sm ${venta.estado_credito == "pagado" ? "btn-success" : "btn-danger"}"  }>
+                                            Pagar credito
+                                        </button >
+                                        <a class=" btn  btn-sm btn-info"  }>
+                                            Restante $${venta.saldo}.00
+                                        </a >
+                                        <button class=" btn  btn-sm btn-secondary"  }>
+                                            Pago $${venta.pagado}.00 de $${venta.total}.00
+                                        </button >
+                                    </td>
+                                    `
+                    $tr.append(b_pago)
+                }else{
+                 const b_pago=   `
+                            <td>
+                            <a class=" btn  btn-sm btn-info"  }>
+                                            Venta a ${venta.tipo_pago}
+                                        </a >
+                            </td> 
+                             `
+                    $tr.append(b_pago)
+                }
+                // Total
                 const $acciones = $(`
                     <td>
                         <a href="#" class="show-venta btn btn-info btn-sm" data-id="${venta.id}" data-bs-toggle="modal" data-bs-target="#verModal">
-                            Ver
+                            Detalles de la venta
                         </a>
                         <button class="delete-venta btn btn-danger btn-sm" data-id="${venta.id}" ${venta.estado !== "activa" ? "disabled" : ""}>
                             Eliminar
@@ -140,6 +165,7 @@ $(document).ready(function () {
                     </td>
                 `);
                 $tr.append($acciones);
+
             }
 
             $tbody.append($tr);

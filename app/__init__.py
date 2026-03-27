@@ -24,21 +24,24 @@ def create_app():
 
     from app.models.alumno import Alumno
     from app.models.detalle_venta import DetalleVenta
+    from .models.credito import Credito
+    from .models.HistorialCredito import HistorialCredito
     from app.models.movimiento_dinero import MovimientoDinero
     from app.models.padre import Padre
     from app.models.pago import Pago
+    from app.models.PagoDetalle import PagoDetalle
     from app.models.producto import Producto
     from app.models.user import User
     from app.models.venta import Venta
 
     with app.app_context():
         db.create_all()
-        usuario = "Vendedor2"
+        usuario = "admin"
         if not User.query.filter_by(username=usuario).first():
             admin_user = User(
                 username = usuario,
-                password_hash = generate_password_hash("vendedor2"),
-                role = "vendedor"
+                password_hash = generate_password_hash("admin123"),
+                role = "admin"
             )
             db.session.add(admin_user)
             db.session.commit()

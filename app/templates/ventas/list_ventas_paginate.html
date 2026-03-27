@@ -31,8 +31,9 @@
       <th>Fecha</th>
       <th>Total</th>
       {%if current_user.role == "admin"%}
-      <th>Estado</th>
-      <th>Acciones</th>
+      <!-- <th>Estado</th> -->
+      <th>Estatus Credito</th>
+      <th colspan="2">Acciones</th>
       {%endif%}
     </tr>
   </thead>
@@ -44,23 +45,7 @@
       <td></td>
       <td></td>
       <td></td>
-      {%if current_user.role == "admin"%}
-      <td>
-
-
-        <a href="#" class="show-venta btn btn-info btn-sm" data-id="" data-bs-toggle="modal" data-bs-target="#verModal">
-          Ver
-        </a>
-
-        <!-- <a href="#" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editarModal">
-          Editar
-        </a> -->
-
-        <a href="#" class="btn btn-danger btn-sm">
-          Eliminar
-        </a>
-      </td>
-      {%endif%}
+      
     </tr>
 
   </tbody>
